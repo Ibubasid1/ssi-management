@@ -1,48 +1,46 @@
 /**
- * SCRUM-18 - Check-in Staff / Organizer looks up a confirmation code on-site.
+ * SCRUM-18 — API 3.3 POST /registrations/check-in
+ * Organizer checks a registered student in using event_id + confirmation_code.
  *
- * These are plain functions (no DB) so they can be unit tested on their own,
- * same pattern as eventEditRules.js (SCRUM-12).
+ * Pure function, no DB (same pattern as eventEditRules.js for SCRUM-12), so it
+ * can be unit tested on its own.
  *
- * `registration` is the joined row the route builds from the DB:
- *   { id, confirmation_code, status, checked_in_at,
- *     event_name, date_time, venue, student_name }
- * or undefined when no registration matched the code.
+ * Order of checks follows the Milestone 3 architecture doc's sequence
+ * (5.18 Check In Attendee): event found -> owned by this organizer -> event
+ * approved and not cancelled -> on the event's calendar day -> registration
+ * exists for this code -> not already checked in.
  *
- * NOTE: registrations table / confirmation_code column names are assumed
- * (agreed with Samee for SCRUM-16). Adjust the route's SQL if he ends up
- * naming things differently - these rule functions don't change either way.
+ * `event` is { organizer_id, status, date_time } or undefined if no such event.
+ * `registration` is { checked_in } or undefined if no registration matches
+ *   this confirmation_code for this event.
  */
-
-export function checkLookup(registration) {
+export function checkCheckin({ event, registration, userId, now = new Date() }) {
+  if (!event) {
+    return { ok: false, status: 404, message: 'Event not found.' };
+  }
+  if (event.organizer_id !== userId) {
+    return { ok: false, status: 403, message: "You can only check in attendees for your own events." };
+  }
+  if (event.status !== 'APPROVED') {
+    return { ok: false, status: 409, message: 'This event is not open for check-in.' };
+  }
+  if (!isSameCalendarDay(event.date_time, now)) {
+    return { ok: false, status: 409, message: 'Check-in is only available on the day of the event.' };
+  }
   if (!registration) {
-    return { ok: false, status: 404, message: 'No registration found for this code.' };
+    return { ok: false, status: 404, message: 'No registration matches this code.' };
   }
-  if (registration.status === 'CANCELLED') {
-    return { ok: false, status: 409, message: 'This registration has been cancelled.' };
-  }
-  return {
-    ok: true,
-    data: {
-      event_name: registration.event_name,
-      date_time: registration.date_time,
-      venue: registration.venue,
-      student_name: registration.student_name,
-      status: registration.status,
-      already_checked_in: registration.status === 'CHECKED_IN',
-    },
-  };
-}
-
-export function checkCheckin(registration) {
-  if (!registration) {
-    return { ok: false, status: 404, message: 'No registration found for this code.' };
-  }
-  if (registration.status === 'CANCELLED') {
-    return { ok: false, status: 409, message: 'This registration has been cancelled.' };
-  }
-  if (registration.status === 'CHECKED_IN') {
-    return { ok: false, status: 409, message: 'This code has already been checked in.' };
+  if (registration.checked_in) {
+    return { ok: false, status: 409, message: 'This student has already been checked in.' };
   }
   return { ok: true };
+}
+
+function isSameCalendarDay(dateTime, now) {
+  const d = new Date(dateTime);
+  return (
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate()
+  );
 }

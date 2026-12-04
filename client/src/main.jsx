@@ -13,6 +13,7 @@ import ResetPassword from './pages/ResetPassword'
 import ForgotPassword from './pages/ForgotPassword'
 import ChangePassword from './pages/ChangePassword'
 import Verify from './pages/Verify'
+import CheckIn from './pages/CheckIn'
 
 function RootRedirect() {
   const { user } = useAuth()
@@ -35,6 +36,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/change-password" element={<RequireRole roles={['STUDENT', 'ORGANIZER', 'ADMIN']}><ChangePassword /></RequireRole>} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/organizer/check-in" element={<RequireRole roles={['ORGANIZER']}><CheckIn /></RequireRole>} />
       </Routes>
       </AuthProvider>
     </BrowserRouter>
