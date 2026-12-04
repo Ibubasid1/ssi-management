@@ -8,6 +8,72 @@ const router = Router();
 
 const REQUIRED_FIELDS = ['name', 'description', 'date_time', 'venue', 'category', 'capacity'];
 
+// --- temporary bridge, remove once SCRUM-16 (registrations) is merged ---
+// registered_count in 2.1 counts rows in the registrations table, which does
+// not exist until that branch lands. Rather than hard-coding 0 and relying on
+// someone remembering to change it later, the table is looked up once: before
+// SCRUM-16 every event reports 0, afterwards the real count appears with no
+// change here. When SCRUM-16 is merged, delete this and inline COUNT_SUBQUERY.
+const COUNT_SUBQUERY =
+  "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status <> 'CANCELLED')";
+
+let registrationsTable = null;
+
+async function registeredCountExpression() {
+  if (registrationsTable === null) {
+    const { rows } = await pool.query("SELECT to_regclass('public.registrations') IS NOT NULL AS present");
+    registrationsTable = rows[0].present;
+    if (!registrationsTable) {
+      console.warn('[events] registrations table not found - registered_count will report 0 until SCRUM-16 is merged.');
+    }
+  }
+  // Neither branch contains user input, so this is not an injection point.
+  return registrationsTable ? COUNT_SUBQUERY : '0';
+}
+// --- end temporary bridge ---
+
+/**
+ * 2.1 GET /events  (Requires Authorization)
+ * Approved, upcoming events, soonest first.
+ * 200 -> { data: { events: [...] } }
+ * 401 -> { code, message }   handled by authenticate
+ *
+ * The category/tag/date query filters in 2.1 belong to the filter story and
+ * are deliberately not implemented here - they layer onto this same route.
+ */
+router.get('/', authenticate, async (req, res) => {
+  try {
+    const registeredCount = await registeredCountExpression();
+
+    const { rows } = await pool.query(
+      `SELECT e.id, e.name, e.category, e.tags, e.date_time, e.venue, e.capacity,
+              ${registeredCount} AS registered_count
+         FROM events e
+        WHERE e.status = 'APPROVED'
+          AND e.date_time > NOW()
+        ORDER BY e.date_time ASC`,
+    );
+
+    return res.status(200).json({
+      data: {
+        events: rows.map((row) => ({
+          event_id: String(row.id),
+          name: row.name,
+          category: row.category,
+          tags: row.tags,
+          date_time: row.date_time.toISOString(),
+          venue: row.venue,
+          capacity: row.capacity,
+          registered_count: Number(row.registered_count),
+        })),
+      },
+    });
+  } catch (err) {
+    console.error('Browse events error:', err);
+    return res.status(500).json({ code: 500, message: 'Something went wrong. Please try again.' });
+  }
+});
+
 /**
  * 2.3 POST /events  (Requires Authorization)
  * 201 -> { data: { event_id, status: "PENDING" } }
