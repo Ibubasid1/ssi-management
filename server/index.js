@@ -26,7 +26,7 @@ app.use('/api/auth', verifyRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/auth', passwordResetRouter);
 app.use('/api/auth', changePasswordRouter);
-app.use('/api', registrationsRouter);
+app.use('/api/registrations', registrationsRouter);
 
 app.use((err, req, res, next) => {
   if (err.status >= 400 && err.status < 500) return res.status(400).json({ code: 400, message: 'Invalid request body' });

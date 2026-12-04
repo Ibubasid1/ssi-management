@@ -17,14 +17,14 @@ function generateConfirmationCode() {
   return code;
 }
 
-function mapAttendanceStatus(dbStatus) {
-  if (dbStatus === 'CHECKED_IN') return 'ATTENDED';
-  if (dbStatus === 'NO_SHOW') return 'NO_SHOW';
+function getAttendanceStatus(checkedIn, eventDateTime) {
+  if (checkedIn) return 'ATTENDED';
+  if (eventDateTime && new Date(eventDateTime) < new Date()) return 'NO_SHOW';
   return 'REGISTERED';
 }
 
-// 3.1 POST /api/registrations (Requires Authorization, role = STUDENT)
-router.post('/registrations', authenticate, async (req, res) => {
+// 3.1 POST /api/registrations (mounted at /api/registrations in server/index.js)
+router.post('/', authenticate, async (req, res) => {
   if (req.user?.role !== 'STUDENT') {
     return res.status(403).json({
       code: 403,
@@ -54,26 +54,6 @@ router.post('/registrations', authenticate, async (req, res) => {
   try {
     await client.query('BEGIN');
 
-    // Return existing active registration immediately (idempotent 200)
-    const existing = await client.query(
-      `SELECT id, confirmation_code, status
-       FROM registrations
-       WHERE event_id = $1 AND user_id = $2 AND status <> 'CANCELLED'`,
-      [eventId, userId]
-    );
-
-    if (existing.rows.length > 0) {
-      await client.query('COMMIT');
-      const row = existing.rows[0];
-      return res.status(200).json({
-        data: {
-          registration_id: String(row.id),
-          confirmation_code: row.confirmation_code,
-          attendance_status: mapAttendanceStatus(row.status),
-        },
-      });
-    }
-
     // Lock event row to prevent overbooking under simultaneous registrations (NFR-05)
     const eventRes = await client.query(
       'SELECT id, name, status, capacity, date_time FROM events WHERE id = $1 FOR UPDATE',
@@ -90,6 +70,26 @@ router.post('/registrations', authenticate, async (req, res) => {
 
     const event = eventRes.rows[0];
 
+    // Return existing registration immediately (idempotent 200)
+    const existing = await client.query(
+      `SELECT id, confirmation_code, checked_in
+       FROM registrations
+       WHERE event_id = $1 AND user_id = $2`,
+      [eventId, userId]
+    );
+
+    if (existing.rows.length > 0) {
+      await client.query('COMMIT');
+      const row = existing.rows[0];
+      return res.status(200).json({
+        data: {
+          registration_id: String(row.id),
+          confirmation_code: row.confirmation_code,
+          attendance_status: getAttendanceStatus(row.checked_in, event.date_time),
+        },
+      });
+    }
+
     if (event.date_time && new Date(event.date_time) <= new Date()) {
       await client.query('ROLLBACK');
       return res.status(409).json({
@@ -99,9 +99,7 @@ router.post('/registrations', authenticate, async (req, res) => {
     }
 
     const countRes = await client.query(
-      `SELECT COUNT(*)::int AS registered_count
-       FROM registrations
-       WHERE event_id = $1 AND status <> 'CANCELLED'`,
+      'SELECT COUNT(*)::int AS registered_count FROM registrations WHERE event_id = $1',
       [eventId]
     );
 
@@ -119,15 +117,9 @@ router.post('/registrations', authenticate, async (req, res) => {
       const code = generateConfirmationCode();
       try {
         const insertRes = await client.query(
-          `INSERT INTO registrations (event_id, user_id, confirmation_code, status)
-           VALUES ($1, $2, $3, 'REGISTERED')
-           ON CONFLICT (event_id, user_id) DO UPDATE
-             SET confirmation_code = EXCLUDED.confirmation_code,
-                 status = 'REGISTERED',
-                 checked_in_at = NULL,
-                 created_at = NOW()
-             WHERE registrations.status = 'CANCELLED'
-           RETURNING id, confirmation_code, status`,
+          `INSERT INTO registrations (event_id, user_id, confirmation_code, checked_in)
+           VALUES ($1, $2, $3, false)
+           RETURNING id, confirmation_code, checked_in`,
           [eventId, userId, code]
         );
         if (insertRes.rows.length > 0) {
@@ -154,7 +146,6 @@ router.post('/registrations', authenticate, async (req, res) => {
     });
   } catch (err) {
     await client.query('ROLLBACK');
-    // 42P01 = events table not created yet in local DB before SCRUM-10 merges
     if (err.code === '42P01') {
       return res.status(404).json({
         code: 404,

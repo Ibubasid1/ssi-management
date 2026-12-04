@@ -50,9 +50,8 @@ CREATE TABLE registrations (
     id SERIAL PRIMARY KEY,
     event_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    confirmation_code VARCHAR(12) NOT NULL UNIQUE,
-    status TEXT NOT NULL DEFAULT 'REGISTERED' CHECK (status IN ('REGISTERED', 'CHECKED_IN', 'CANCELLED')),
-    checked_in_at TIMESTAMPTZ,
+    confirmation_code TEXT NOT NULL UNIQUE,
+    checked_in BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (event_id, user_id)
 );
