@@ -13,6 +13,7 @@ import ResetPassword from './pages/ResetPassword'
 import ForgotPassword from './pages/ForgotPassword'
 import ChangePassword from './pages/ChangePassword'
 import Verify from './pages/Verify'
+import Scrum17MyRegistrations from './pages/Scrum17MyRegistrations.jsx'
 
 function RootRedirect() {
   const { user } = useAuth()
@@ -30,6 +31,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/verify" element={<Verify />} />
         <Route path="/login" element={<Login />} />
         <Route path="/student" element={<RequireRole roles={['STUDENT']}><StudentDashboard /></RequireRole>} />
+        <Route path="/student/registrations" element={<RequireRole roles={['STUDENT']}><Scrum17MyRegistrations /></RequireRole>} />
         <Route path="/organizer" element={<RequireRole roles={['ORGANIZER']}><OrganizerDashboard /></RequireRole>} />
         <Route path="/admin" element={<RequireRole roles={['ADMIN']}><AdminDashboard /></RequireRole>} />
         <Route path="/change-password" element={<RequireRole roles={['STUDENT', 'ORGANIZER', 'ADMIN']}><ChangePassword /></RequireRole>} />
