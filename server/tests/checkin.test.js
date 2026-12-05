@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkCheckin } from '../checkinRules.js';
 
-const TODAY = new Date('2026-12-04T12:00:00Z');
-const APPROVED_EVENT = { organizer_id: 7, status: 'APPROVED', date_time: '2026-12-04T18:00:00Z' };
+const TODAY = new Date('2026-12-05T12:00:00Z');
+const APPROVED_EVENT = { organizer_id: 7, status: 'APPROVED', date_time: '2026-12-05T18:00:00Z' };
 
 test('unknown event returns 404', () => {
   const result = checkCheckin({ event: undefined, registration: undefined, userId: 7, now: TODAY });
@@ -56,8 +56,6 @@ test('valid check-in on event day is allowed', () => {
 });
 
 test('ownership is checked before event-state rules', () => {
-  // Wrong organizer AND a cancelled event - should fail as 403, not 409,
-  // same ordering the architecture doc describes.
   const event = { ...APPROVED_EVENT, status: 'CANCELLED' };
   const result = checkCheckin({ event, registration: undefined, userId: 99, now: TODAY });
   assert.equal(result.status, 403);

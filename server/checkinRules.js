@@ -2,17 +2,16 @@
  * SCRUM-18 — API 3.3 POST /registrations/check-in
  * Organizer checks a registered student in using event_id + confirmation_code.
  *
- * Pure function, no DB (same pattern as eventEditRules.js for SCRUM-12), so it
- * can be unit tested on its own.
+ * Matches Samee's actual registrations table (SCRUM-16, branch/event-registration):
+ *   id, event_id, user_id, confirmation_code, checked_in BOOLEAN, created_at
+ * - matches the Architecture doc's domain model (4.2: "stores confirmationCode,
+ *   checkedIn, timestamp").
  *
- * Order of checks follows the Milestone 3 architecture doc's sequence
- * (5.18 Check In Attendee): event found -> owned by this organizer -> event
- * approved and not cancelled -> on the event's calendar day -> registration
- * exists for this code -> not already checked in.
+ * Pure function, no DB (same pattern as eventEditRules.js), so it's unit testable.
  *
  * `event` is { organizer_id, status, date_time } or undefined if no such event.
- * `registration` is { checked_in } or undefined if no registration matches
- *   this confirmation_code for this event.
+ * `registration` is { checked_in } or undefined if no registration matches this
+ *   confirmation_code for this event.
  */
 export function checkCheckin({ event, registration, userId, now = new Date() }) {
   if (!event) {
