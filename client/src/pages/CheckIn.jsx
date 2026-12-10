@@ -7,12 +7,6 @@ import './CheckIn.css';
 //   GET  /api/events/:id/stats         -> capacity / checked_in_count / attendees, for the
 //                                          "Recent check-ins" side panel
 //   POST /api/registrations/check-in   -> { event_id, confirmation_code } -> checks a student in
-//
-// NOTE: the API doc's attendees[] (2.7 GET /events/{id}/stats) has no timestamp field,
-// only { name, email, confirmation_code, checked_in }. The wireframe's "Time" column
-// isn't something the current API can return - so this panel shows Name + Code only.
-// If you want the real "Time" column, that's a one-line addition (checked_in_at) to
-// whoever owns the 2.7 /stats endpoint, not something this page can add on its own.
 
 function initials(name) {
   if (!name) return '';

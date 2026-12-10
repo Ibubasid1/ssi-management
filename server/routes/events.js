@@ -8,98 +8,72 @@ const router = Router();
 
 const REQUIRED_FIELDS = ['name', 'description', 'date_time', 'venue', 'category', 'capacity'];
 
-// --- temporary bridge, remove once SCRUM-16 (registrations) is merged ---
-// registered_count in 2.1 counts rows in the registrations table, which does
-// not exist until that branch lands. Rather than hard-coding 0 and relying on
-// someone remembering to change it later, the table is looked up once: before
-// SCRUM-16 every event reports 0, afterwards the real count appears with no
-// change here. When SCRUM-16 is merged, delete this and inline COUNT_SUBQUERY.
-const COUNT_SUBQUERY =
-  "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id)";
+const REGISTERED_COUNT = '(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id)'; -
 
-let registrationsTable = null;
+  /**
+   * 2.1 GET /events  (Requires Authorization)
+   * Approved, upcoming events, soonest first.
+   * 200 -> { data: { events: [...] } }
+   * 401 -> { code, message }   handled by authenticate
+    * Optional filters: ?category=, ?tag=, ?date=YYYY-MM-DD
+   */
+  router.get('/', authenticate, async (req, res) => {
+    const { category, tag, date } = req.query;
+    const conditions = ["e.status = 'APPROVED'", 'e.date_time > NOW()'];
+    const values = [];
 
-async function registeredCountExpression() {
-  if (registrationsTable === null) {
-    const { rows } = await pool.query("SELECT to_regclass('public.registrations') IS NOT NULL AS present");
-    registrationsTable = rows[0].present;
-    if (!registrationsTable) {
-      console.warn('[events] registrations table not found - registered_count will report 0 until SCRUM-16 is merged.');
+    if (category) {
+      if (!CATEGORIES.includes(category)) {
+        return res.status(400).json({ code: 400, message: `Category must be one of: ${CATEGORIES.join(', ')}.` });
+      }
+      values.push(category);
+      conditions.push(`e.category = $${values.length}`);
     }
-  }
-  // Neither branch contains user input, so this is not an injection point.
-  return registrationsTable ? COUNT_SUBQUERY : '0';
-}
-// --- end temporary bridge ---
 
-/**
- * 2.1 GET /events  (Requires Authorization)
- * Approved, upcoming events, soonest first.
- * 200 -> { data: { events: [...] } }
- * 401 -> { code, message }   handled by authenticate
- *
- * The category/tag/date query filters in 2.1 belong to the filter story and
- * are deliberately not implemented here - they layer onto this same route.
- */
-router.get('/', authenticate, async (req, res) => {
-  const { category, tag, date } = req.query;
-  const conditions = ["e.status = 'APPROVED'", 'e.date_time > NOW()'];
-  const values = [];
-
-  if (category) {
-    if (!CATEGORIES.includes(category)) {
-      return res.status(400).json({ code: 400, message: `Category must be one of: ${CATEGORIES.join(', ')}.` });
+    const tagFilter = buildTagFilterClause(tag, values.length + 1);
+    if (tagFilter) {
+      values.push(tagFilter.value);
+      conditions.push(tagFilter.clause);
     }
-    values.push(category);
-    conditions.push(`e.category = $${values.length}`);
-  }
 
-  const tagFilter = buildTagFilterClause(tag, values.length + 1);
-  if (tagFilter) {
-    values.push(tagFilter.value);
-    conditions.push(tagFilter.clause);
-  }
-
-  if (date) {
-    const parsed = new Date(`${date}T00:00:00Z`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
-      return res.status(400).json({ code: 400, message: 'Date must be a valid date in YYYY-MM-DD format.' });
+    if (date) {
+      const parsed = new Date(`${date}T00:00:00Z`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+        return res.status(400).json({ code: 400, message: 'Date must be a valid date in YYYY-MM-DD format.' });
+      }
+      values.push(date);
+      conditions.push(`(e.date_time AT TIME ZONE 'Asia/Karachi')::date = $${values.length}`);
     }
-    values.push(date);
-    conditions.push(`(e.date_time AT TIME ZONE 'Asia/Karachi')::date = $${values.length}`);
-  }
 
-  try {
-    const registeredCount = await registeredCountExpression();
-
-    const { rows } = await pool.query(
-      `SELECT e.id, e.name, e.category, e.tags, e.date_time, e.venue, e.capacity,
-              ${registeredCount} AS registered_count
+    try {
+      const { rows } = await pool.query(
+        `SELECT e.id, e.name, e.category, e.tags, e.date_time, e.venue, e.capacity,
+                            ${REGISTERED_COUNT} AS registered_count
          FROM events e
         WHERE ${conditions.join(' AND ')}
         ORDER BY e.date_time ASC`,
-      values,
-    );
+        values,
+      );
 
-    return res.status(200).json({
-      data: {
-        events: rows.map((row) => ({
-          event_id: String(row.id),
-          name: row.name,
-          category: row.category,
-          tags: row.tags,
-          date_time: row.date_time.toISOString(),
-          venue: row.venue,
-          capacity: row.capacity,
-          registered_count: Number(row.registered_count),
-        })),
-      },
-    });
-  } catch (err) {
-    console.error('Browse events error:', err);
-    return res.status(500).json({ code: 500, message: 'Something went wrong. Please try again.' });
-  }
-});
+      return res.status(200).json({
+        data: {
+          events: rows.map((row) => ({
+            event_id: String(row.id),
+            name: row.name,
+            category: row.category,
+            tags: row.tags,
+            date_time: row.date_time.toISOString(),
+            venue: row.venue,
+            capacity: row.capacity,
+            registered_count: Number(row.registered_count),
+          })),
+        },
+      });
+    } catch (err) {
+      console.error('Browse events error:', err);
+      return res.status(500).json({ code: 500, message: 'Something went wrong. Please try again.' });
+    }
+  });
 
 /**
  * 2.3 POST /events  (Requires Authorization)
