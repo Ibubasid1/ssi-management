@@ -40,3 +40,13 @@ CREATE TABLE events (
 CREATE INDEX events_status_date_idx ON events (status, date_time);
 CREATE INDEX events_organizer_idx ON events (organizer_id);
 CREATE INDEX events_tags_idx ON events USING GIN (tags);
+
+CREATE TABLE registrations (
+    id SERIAL PRIMARY KEY,
+    event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    confirmation_code TEXT NOT NULL UNIQUE,
+    checked_in BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (event_id, user_id)
+);

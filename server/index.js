@@ -8,6 +8,7 @@ import changePasswordRouter from './routes/changePassword.js';
 import eventsRouter from './routes/events.js';
 import eventEditRouter from './routes/eventEdit.js';
 import cancelRouter from './routes/cancel.js';
+import registrationsRouter from './routes/registrations.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -31,6 +32,7 @@ app.use('/api/auth', changePasswordRouter);
 app.use('/api/events', eventsRouter);
 app.use('/api/events', eventEditRouter);
 app.use('/api/events', cancelRouter);
+app.use('/api/registrations', registrationsRouter);
 
 app.use((err, req, res, next) => {
   if (err.status >= 400 && err.status < 500) return res.status(400).json({ code: 400, message: 'Invalid request body' });
