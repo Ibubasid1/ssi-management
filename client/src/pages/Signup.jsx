@@ -58,13 +58,7 @@ function Signup() {
       if (!response.ok) {
         setError(body.message || 'Signup failed.');
       } else {
-        setSuccessData(body.data);
-        setFormData({
-          name: '',
-          email: '',
-          password: '',
-          role: 'STUDENT',
-        });
+        navigate('/verify', { state: { email: body.data.email } });
       }
     } catch {
       setError('Could not connect to the server.');
