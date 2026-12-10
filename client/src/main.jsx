@@ -17,6 +17,7 @@ import BrowseEvents from './pages/BrowseEvents'
 import EditEvent from './pages/EditEvent'
 import CheckIn from './pages/CheckIn'
 import EventRegistration from './pages/EventRegistration'
+import Scrum17MyRegistrations from './pages/Scrum17MyRegistrations.jsx'
 
 function RootRedirect() {
   const { user } = useAuth()
@@ -37,6 +38,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/student" element={<RequireRole roles={['STUDENT']}><StudentDashboard /></RequireRole>} />
         <Route path="/student/register" element={<RequireRole roles={['STUDENT']}><EventRegistration /></RequireRole>} />
         <Route path="/student/events/:id/register" element={<RequireRole roles={['STUDENT']}><EventRegistration /></RequireRole>} />
+        <Route path="/student/registrations" element={<RequireRole roles={['STUDENT']}><Scrum17MyRegistrations /></RequireRole>} />
         <Route path="/organizer" element={<RequireRole roles={['ORGANIZER']}><OrganizerDashboard /></RequireRole>} />
         <Route path="/organizer/events/new" element={<RequireRole roles={['ORGANIZER']}><CreateEvent /></RequireRole>} />
         <Route path="/organizer/events/:id/edit" element={<RequireRole roles={['ORGANIZER']}><EditEvent /></RequireRole>} />
