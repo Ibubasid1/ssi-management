@@ -13,11 +13,8 @@ import ForgotPassword from './pages/ForgotPassword'
 import ChangePassword from './pages/ChangePassword'
 import Verify from './pages/Verify'
 import CreateEvent from './pages/CreateEvent'
-<<<<<<< HEAD
 import BrowseEvents from './pages/BrowseEvents'
-=======
 import EditEvent from './pages/EditEvent'
->>>>>>> origin/branch/edit-event
 
 function RootRedirect() {
   const { user } = useAuth()
