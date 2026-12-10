@@ -15,6 +15,7 @@ import Verify from './pages/Verify'
 import CreateEvent from './pages/CreateEvent'
 import BrowseEvents from './pages/BrowseEvents'
 import EditEvent from './pages/EditEvent'
+import CheckIn from './pages/CheckIn'
 import EventRegistration from './pages/EventRegistration'
 
 function RootRedirect() {
@@ -43,6 +44,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/change-password" element={<RequireRole roles={['STUDENT', 'ORGANIZER', 'ADMIN']}><ChangePassword /></RequireRole>} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/organizer/check-in" element={<RequireRole roles={['ORGANIZER']}><CheckIn /></RequireRole>} />
       </Routes>
       </AuthProvider>
     </BrowserRouter>
