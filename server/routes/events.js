@@ -15,7 +15,7 @@ const REQUIRED_FIELDS = ['name', 'description', 'date_time', 'venue', 'category'
 // SCRUM-16 every event reports 0, afterwards the real count appears with no
 // change here. When SCRUM-16 is merged, delete this and inline COUNT_SUBQUERY.
 const COUNT_SUBQUERY =
-  "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status <> 'CANCELLED')";
+  "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id)";
 
 let registrationsTable = null;
 
