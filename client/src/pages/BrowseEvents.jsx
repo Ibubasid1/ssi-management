@@ -4,6 +4,8 @@ import { useAuth } from '../auth/AuthContext';
 import StudentNav from '../components/StudentNav.jsx';
 import './BrowseEvents.css';
 
+const CATEGORIES = ['SOCIETY_FEST', 'SEMINAR', 'WORKSHOP', 'SPORTS', 'DEPARTMENTAL'];
+
 function prettyCategory(value) {
     return value.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 }
@@ -27,40 +29,61 @@ export default function BrowseEvents() {
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [category, setCategory] = useState('');
+    const [tag, setTag] = useState('');
+    const [date, setDate] = useState('');
+    const [filtered, setFiltered] = useState(false);
+
+    async function load(filters = {}) {
+        setLoading(true);
+        setError('');
+
+        const params = new URLSearchParams();
+        if (filters.category) params.set('category', filters.category);
+        if (filters.tag?.trim()) params.set('tag', filters.tag.trim());
+        if (filters.date) params.set('date', filters.date);
+        setFiltered(params.toString() !== '');
+
+        try {
+            const res = await fetch(`/api/events?${params}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+            });
+
+            if (res.status === 401) {
+                logout();
+                navigate('/login', { replace: true });
+                return;
+            }
+
+            const body = await res.json().catch(() => ({}));
+
+            if (!res.ok) {
+                setError(body.message || 'Could not load events. Please try again.');
+            } else {
+                setEvents(body.data.events);
+            }
+        } catch {
+            setError('Could not reach the server. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    }
 
     useEffect(() => {
-        let cancelled = false;
-
-        async function load() {
-            try {
-                const res = await fetch('/api/events', {
-                    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-                });
-
-                if (res.status === 401) {
-                    logout();
-                    navigate('/login', { replace: true });
-                    return;
-                }
-
-                const body = await res.json().catch(() => ({}));
-                if (cancelled) return;
-
-                if (!res.ok) {
-                    setError(body.message || 'Could not load events. Please try again.');
-                } else {
-                    setEvents(body.data.events);
-                }
-            } catch {
-                if (!cancelled) setError('Could not reach the server. Please try again.');
-            } finally {
-                if (!cancelled) setLoading(false);
-            }
-        }
-
         load();
-        return () => { cancelled = true; };
-    }, [logout, navigate]);
+    }, []);
+
+    function applyFilters(e) {
+        e.preventDefault();
+        load({ category, tag, date });
+    }
+
+    function clearFilters() {
+        setCategory('');
+        setTag('');
+        setDate('');
+        load();
+    }
 
     return (
         <>
@@ -71,16 +94,45 @@ export default function BrowseEvents() {
                     <p className="browse-note">Approved, upcoming events only</p>
                 </div>
 
+                <form className="browse-filters" onSubmit={applyFilters}>
+                    <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                        <option value="">All categories</option>
+                        {CATEGORIES.map((c) => (
+                            <option key={c} value={c}>{prettyCategory(c)}</option>
+                        ))}
+                    </select>
+                    <input
+                        type="text"
+                        placeholder="Tag (e.g. tech)"
+                        value={tag}
+                        onChange={(e) => setTag(e.target.value)}
+                    />
+                    <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                    <button type="submit" className="filter-apply">Apply filters</button>
+                    <button type="button" className="filter-clear" onClick={clearFilters}>Clear</button>
+                </form>
+
                 {loading && <p className="browse-state">Loading events...</p>}
 
                 {!loading && error && <p className="browse-error" role="alert">{error}</p>}
 
                 {!loading && !error && events.length === 0 && (
                     <div className="browse-empty">
-                        <p className="browse-empty-title">No upcoming events yet</p>
-                        <p className="browse-state">
-                            Once organizers create events and an admin approves them, they will show up here.
-                        </p>
+                        {filtered ? (
+                            <>
+                                <p className="browse-empty-title">No events match these filters</p>
+                                <button type="button" className="filter-clear" onClick={clearFilters}>
+                                    Clear filters
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <p className="browse-empty-title">No upcoming events yet</p>
+                                <p className="browse-state">
+                                    Once organizers create events and an admin approves them, they will show up here.
+                                </p>
+                            </>
+                        )}
                     </div>
                 )}
 

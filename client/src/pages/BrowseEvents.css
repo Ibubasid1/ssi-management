@@ -176,3 +176,40 @@
   }
   .event-spots.is-full { color: #ff9ba1; }
 }
+
+.browse-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.browse-filters select,
+.browse-filters input {
+  padding: 9px 11px;
+  font-size: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-h);
+}
+
+.filter-apply,
+.filter-clear {
+  padding: 9px 16px;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.filter-apply {
+  border: none;
+  background: #222;
+  color: #fff;
+}
+
+.filter-clear {
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background: transparent;
+  color: var(--text-h);
+}

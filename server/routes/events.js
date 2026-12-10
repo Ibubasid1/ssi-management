@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import pool from '../db.js';
 import { authenticate } from '../token.js';
-import { validateEventFields } from '../eventValidation.js';
-import { validateEventTags } from '../utils/eventTags.js';
+import { validateEventFields, CATEGORIES } from '../eventValidation.js';
+import { validateEventTags, buildTagFilterClause } from '../utils/eventTags.js';
 
 const router = Router();
 
@@ -42,6 +42,33 @@ async function registeredCountExpression() {
  * are deliberately not implemented here - they layer onto this same route.
  */
 router.get('/', authenticate, async (req, res) => {
+  const { category, tag, date } = req.query;
+  const conditions = ["e.status = 'APPROVED'", 'e.date_time > NOW()'];
+  const values = [];
+
+  if (category) {
+    if (!CATEGORIES.includes(category)) {
+      return res.status(400).json({ code: 400, message: `Category must be one of: ${CATEGORIES.join(', ')}.` });
+    }
+    values.push(category);
+    conditions.push(`e.category = $${values.length}`);
+  }
+
+  const tagFilter = buildTagFilterClause(tag, values.length + 1);
+  if (tagFilter) {
+    values.push(tagFilter.value);
+    conditions.push(tagFilter.clause);
+  }
+
+  if (date) {
+    const parsed = new Date(`${date}T00:00:00Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+      return res.status(400).json({ code: 400, message: 'Date must be a valid date in YYYY-MM-DD format.' });
+    }
+    values.push(date);
+    conditions.push(`(e.date_time AT TIME ZONE 'Asia/Karachi')::date = $${values.length}`);
+  }
+
   try {
     const registeredCount = await registeredCountExpression();
 
@@ -49,9 +76,9 @@ router.get('/', authenticate, async (req, res) => {
       `SELECT e.id, e.name, e.category, e.tags, e.date_time, e.venue, e.capacity,
               ${registeredCount} AS registered_count
          FROM events e
-        WHERE e.status = 'APPROVED'
-          AND e.date_time > NOW()
+        WHERE ${conditions.join(' AND ')}
         ORDER BY e.date_time ASC`,
+      values,
     );
 
     return res.status(200).json({
