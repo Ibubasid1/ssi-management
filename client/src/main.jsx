@@ -14,6 +14,7 @@ import ForgotPassword from './pages/ForgotPassword'
 import ChangePassword from './pages/ChangePassword'
 import Verify from './pages/Verify'
 import CreateEvent from './pages/CreateEvent'
+import ReviewEvent from './pages/ReviewEvent'
 
 function RootRedirect() {
   const { user } = useAuth()
@@ -34,6 +35,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/organizer" element={<RequireRole roles={['ORGANIZER']}><OrganizerDashboard /></RequireRole>} />
         <Route path="/organizer/events/new" element={<RequireRole roles={['ORGANIZER']}><CreateEvent /></RequireRole>} />
         <Route path="/admin" element={<RequireRole roles={['ADMIN']}><AdminDashboard /></RequireRole>} />
+        <Route path="/admin/events/:id/review" element={<RequireRole roles={['ADMIN']}><ReviewEvent /></RequireRole>} />
         <Route path="/change-password" element={<RequireRole roles={['STUDENT', 'ORGANIZER', 'ADMIN']}><ChangePassword /></RequireRole>} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
