@@ -35,7 +35,6 @@ createRoot(document.getElementById('root')).render(
         <Route path="/verify" element={<Verify />} />
         <Route path="/login" element={<Login />} />
         <Route path="/student" element={<RequireRole roles={['STUDENT']}><BrowseEvents /></RequireRole>} />
-        <Route path="/student" element={<RequireRole roles={['STUDENT']}><StudentDashboard /></RequireRole>} />
         <Route path="/student/register" element={<RequireRole roles={['STUDENT']}><EventRegistration /></RequireRole>} />
         <Route path="/student/events/:id/register" element={<RequireRole roles={['STUDENT']}><EventRegistration /></RequireRole>} />
         <Route path="/student/registrations" element={<RequireRole roles={['STUDENT']}><Scrum17MyRegistrations /></RequireRole>} />

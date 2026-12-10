@@ -21,7 +21,7 @@ router.get('/registrations/mine', authenticate, async (req, res) => {
          e.name AS event_name,
          e.date_time,
          r.confirmation_code,
-         r.status AS attendance_status,
+         CASE WHEN r.checked_in THEN 'ATTENDED' ELSE 'REGISTERED' END AS attendance_status,
          e.status AS event_status
        FROM registrations r
        JOIN events e ON e.id = r.event_id
