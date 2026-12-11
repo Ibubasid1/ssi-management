@@ -16,6 +16,7 @@ import CreateEvent from './pages/CreateEvent'
 import BrowseEvents from './pages/BrowseEvents'
 import EditEvent from './pages/EditEvent'
 import CheckIn from './pages/CheckIn'
+import ExportAttendees from './pages/ExportAttendees'
 import EventRegistration from './pages/EventRegistration'
 import Scrum17MyRegistrations from './pages/Scrum17MyRegistrations.jsx'
 
@@ -46,6 +47,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/organizer/check-in" element={<RequireRole roles={['ORGANIZER']}><CheckIn /></RequireRole>} />
+        <Route path="/organizer/export-attendees" element={<RequireRole roles={['ORGANIZER']}><ExportAttendees /></RequireRole>} />
       </Routes>
       </AuthProvider>
     </BrowserRouter>
