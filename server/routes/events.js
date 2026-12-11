@@ -170,4 +170,45 @@ router.post('/', authenticate, async (req, res) => {
   }
 });
 
+/**
+ * 2.6 GET /events/mine  (Requires Authorization)
+ * Organizer can view their own events (any status), soonest first.
+ * 200 -> { data: { events: [{ event_id, name, status, date_time }] } }
+ * 401 -> { code, message }   not authenticated (handled by authenticate)
+ * 403 -> { code, message }   not an organizer
+ *
+ * Needed by CheckIn.jsx (SCRUM-18) and the attendee export page (SCRUM-22),
+ * both of which already expect this exact shape; built here since nobody had
+ * picked it up yet and it was blocking both.
+ */
+router.get('/mine', authenticate, async (req, res) => {
+  if (req.user.role !== 'ORGANIZER') {
+    return res.status(403).json({ code: 403, message: 'Only organizers can view their own events.' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, name, status, date_time
+         FROM events
+        WHERE organizer_id = $1
+        ORDER BY date_time ASC`,
+      [req.user.id],
+    );
+
+    return res.status(200).json({
+      data: {
+        events: rows.map((row) => ({
+          event_id: String(row.id),
+          name: row.name,
+          status: row.status,
+          date_time: row.date_time.toISOString(),
+        })),
+      },
+    });
+  } catch (err) {
+    console.error('My events error:', err);
+    return res.status(500).json({ code: 500, message: 'Something went wrong. Please try again.' });
+  }
+});
+
 export default router;
