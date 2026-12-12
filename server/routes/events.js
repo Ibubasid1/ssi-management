@@ -170,4 +170,70 @@ router.post('/', authenticate, async (req, res) => {
   }
 });
 
+
+router.get('/:id/stats', authenticate, async (req, res) => {
+  const eventId = Number(req.params.id);
+  if (!Number.isInteger(eventId) || eventId <= 0) {
+    return res.status(404).json({ code: 404, message: 'Event not found.' });
+  }
+
+  try {
+    const eventRes = await pool.query(
+      'SELECT id, organizer_id, name, date_time, venue, status, capacity FROM events WHERE id = $1',
+      [eventId],
+    );
+
+    if (eventRes.rows.length === 0) {
+      return res.status(404).json({ code: 404, message: 'Event not found.' });
+    }
+
+    const event = eventRes.rows[0];
+    const isAdmin = req.user.role === 'ADMIN';
+    const isOwner = req.user.role === 'ORGANIZER' && event.organizer_id === req.user.id;
+
+    if (!isAdmin && !isOwner) {
+      return res.status(403).json({
+        code: 403,
+        message: 'You do not have permission to view stats for this event.',
+      });
+    }
+
+    const attendeesRes = await pool.query(
+      `SELECT u.name, u.email, r.confirmation_code, r.checked_in
+         FROM registrations r
+         JOIN users u ON u.id = r.user_id
+        WHERE r.event_id = $1
+        ORDER BY r.created_at ASC`,
+      [eventId],
+    );
+
+    const attendees = attendeesRes.rows.map((row) => ({
+      name: row.name,
+      email: row.email,
+      confirmation_code: row.confirmation_code,
+      checked_in: Boolean(row.checked_in),
+    }));
+
+    const registeredCount = attendees.length;
+    const checkedInCount = attendees.filter((a) => a.checked_in).length;
+
+    return res.status(200).json({
+      data: {
+        event_id: String(event.id),
+        name: event.name,
+        date_time: event.date_time.toISOString(),
+        venue: event.venue,
+        status: event.status,
+        capacity: event.capacity,
+        registered_count: registeredCount,
+        checked_in_count: checkedInCount,
+        attendees,
+      },
+    });
+  } catch (err) {
+    console.error('Event stats error:', err);
+    return res.status(500).json({ code: 500, message: 'Something went wrong. Please try again.' });
+  }
+});
+
 export default router;
