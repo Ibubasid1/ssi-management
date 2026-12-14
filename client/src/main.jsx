@@ -16,6 +16,7 @@ import CreateEvent from './pages/CreateEvent'
 import BrowseEvents from './pages/BrowseEvents'
 import EditEvent from './pages/EditEvent'
 import CheckIn from './pages/CheckIn'
+import EventStats from './pages/EventStats'
 import EventRegistration from './pages/EventRegistration'
 import Scrum17MyRegistrations from './pages/Scrum17MyRegistrations.jsx'
 
@@ -41,6 +42,8 @@ createRoot(document.getElementById('root')).render(
         <Route path="/organizer" element={<RequireRole roles={['ORGANIZER']}><OrganizerDashboard /></RequireRole>} />
         <Route path="/organizer/events/new" element={<RequireRole roles={['ORGANIZER']}><CreateEvent /></RequireRole>} />
         <Route path="/organizer/events/:id/edit" element={<RequireRole roles={['ORGANIZER']}><EditEvent /></RequireRole>} />
+        <Route path="/organizer/stats" element={<RequireRole roles={['ORGANIZER', 'ADMIN']}><EventStats /></RequireRole>} />
+        <Route path="/organizer/events/:id/stats" element={<RequireRole roles={['ORGANIZER', 'ADMIN']}><EventStats /></RequireRole>} />
         <Route path="/admin" element={<RequireRole roles={['ADMIN']}><AdminDashboard /></RequireRole>} />
         <Route path="/change-password" element={<RequireRole roles={['STUDENT', 'ORGANIZER', 'ADMIN']}><ChangePassword /></RequireRole>} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
