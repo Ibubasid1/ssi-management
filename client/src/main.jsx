@@ -5,6 +5,7 @@ import { AuthProvider, HOME_BY_ROLE, useAuth } from './auth/AuthContext'
 import RequireRole from './auth/RequireRole.jsx'
 import './index.css'
 import AdminDashboard from './pages/AdminDashboard'
+import AdminRegistrations from './pages/AdminRegistrations'
 import OrganizerDashboard from './pages/OrganizerDashboard'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
@@ -50,6 +51,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/admin" element={<RequireRole roles={['ADMIN']}><AdminDashboard /></RequireRole>} />
         <Route path="/admin/pending-events" element={<RequireRole roles={['ADMIN']}><Scrum19PendingEvents /></RequireRole>} />
         <Route path="/admin/events/:id/review" element={<RequireRole roles={['ADMIN']}><ReviewEvent /></RequireRole>} />
+        <Route path="/admin/registrations" element={<RequireRole roles={['ADMIN']}><AdminRegistrations /></RequireRole>} />
         <Route path="/change-password" element={<RequireRole roles={['STUDENT', 'ORGANIZER', 'ADMIN']}><ChangePassword /></RequireRole>} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
