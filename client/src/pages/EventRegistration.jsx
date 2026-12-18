@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import './EventRegistration.css';
 
 export default function EventRegistration() {
   const { id: routeEventId } = useParams();
+  const location = useLocation();
   const [eventIdInput, setEventIdInput] = useState(routeEventId || '');
   const [event, setEvent] = useState(null);
   const [registration, setRegistration] = useState(null);
@@ -40,7 +41,11 @@ export default function EventRegistration() {
   useEffect(() => {
     if (routeEventId) {
       setEventIdInput(routeEventId);
-      fetchEventDetails(routeEventId);
+      if (location.state?.event) {
+        setEvent(location.state.event);
+      } else {
+        fetchEventDetails(routeEventId);
+      }
     }
   }, [routeEventId]);
 
@@ -165,10 +170,10 @@ export default function EventRegistration() {
           {submitting
             ? 'Registering...'
             : isFull
-            ? 'Event Full'
-            : isUnavailable
-            ? 'Registration Closed'
-            : 'Register for Event'}
+              ? 'Event Full'
+              : isUnavailable
+                ? 'Registration Closed'
+                : 'Register for Event'}
         </button>
       ) : (
         <div className="event-reg-confirmation">
