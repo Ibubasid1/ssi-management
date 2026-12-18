@@ -168,8 +168,7 @@ export default function BrowseEvents() {
                                             <button
                                                 type="button"
                                                 className="event-view"
-                                                disabled
-                                                title="Event details is a separate story"
+                                                onClick={() => navigate(`/student/events/${event.event_id}/register`, { state: { event } })}
                                             >
                                                 View
                                             </button>

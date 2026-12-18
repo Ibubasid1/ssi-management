@@ -2,6 +2,7 @@ import { Router } from 'express';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import pool from '../db.js';
+import { sendVerificationCode } from '../verification.js';
 
 const router = Router();
 
@@ -111,6 +112,13 @@ router.post('/signup', async (req, res) => {
         ]
       );
     }
+
+    try {
+      await sendVerificationCode(normalizedEmail);
+    } catch (mailErr) {
+      console.error('Verification email failed:', mailErr.message);
+    }
+
 
     return res.status(200).json({
       data: {

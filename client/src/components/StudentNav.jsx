@@ -2,10 +2,6 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import './StudentNav.css';
 
-/**
- * Top bar for student screens, per the wireframes.
- * "My registrations" has no route yet, so it is shown but not clickable.
- */
 export default function StudentNav() {
     const { user, logout } = useAuth();
     const { pathname } = useLocation();
@@ -28,7 +24,12 @@ export default function StudentNav() {
                     >
                         Browse events
                     </Link>
-                    <span className="stu-nav-link is-disabled" title="Not built yet">My registrations</span>
+                    <Link
+                        to="/student/registrations"
+                        className={pathname === '/student/registrations' ? 'stu-nav-link is-active' : 'stu-nav-link'}
+                    >
+                        My registrations
+                    </Link>
                 </nav>
 
                 <div className="stu-nav-right">
