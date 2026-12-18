@@ -2,10 +2,6 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import './OrganizerNav.css';
 
-/**
- * Top bar shown on every organizer screen, per the wireframes.
- * "Check-in" has no route yet, so it is shown but not clickable.
- */
 export default function OrganizerNav() {
     const { user, logout } = useAuth();
     const { pathname } = useLocation();
@@ -34,7 +30,12 @@ export default function OrganizerNav() {
                     >
                         Create event
                     </Link>
-                    <span className="org-nav-link is-disabled" title="Not built yet">Check-in</span>
+                    <Link
+                        to="/organizer/check-in"
+                        className={pathname === '/organizer/check-in' ? 'org-nav-link is-active' : 'org-nav-link'}
+                    >
+                        Check-in
+                    </Link>
                     <Link
                         to="/organizer/export-attendees"
                         className={pathname === '/organizer/export-attendees' ? 'org-nav-link is-active' : 'org-nav-link'}
