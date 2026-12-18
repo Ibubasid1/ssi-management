@@ -10,6 +10,7 @@ import eventEditRouter from './routes/eventEdit.js';
 import cancelRouter from './routes/cancel.js';
 import registrationsRouter from './routes/registrations.js';
 import scrum17MyRegistrationsRouter from './routes/scrum17MyRegistrations.js';
+import adminRegistrationsRouter from './routes/adminRegistrations.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
