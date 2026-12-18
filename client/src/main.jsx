@@ -16,6 +16,7 @@ import CreateEvent from './pages/CreateEvent'
 import BrowseEvents from './pages/BrowseEvents'
 import EditEvent from './pages/EditEvent'
 import CheckIn from './pages/CheckIn'
+import EventStats from './pages/EventStats'
 import EventRegistration from './pages/EventRegistration'
 import Scrum17MyRegistrations from './pages/Scrum17MyRegistrations.jsx'
 import Scrum19PendingEvents from './pages/Scrum19PendingEvents.jsx'
@@ -43,6 +44,8 @@ createRoot(document.getElementById('root')).render(
         <Route path="/organizer" element={<RequireRole roles={['ORGANIZER']}><OrganizerDashboard /></RequireRole>} />
         <Route path="/organizer/events/new" element={<RequireRole roles={['ORGANIZER']}><CreateEvent /></RequireRole>} />
         <Route path="/organizer/events/:id/edit" element={<RequireRole roles={['ORGANIZER']}><EditEvent /></RequireRole>} />
+        <Route path="/organizer/stats" element={<RequireRole roles={['ORGANIZER', 'ADMIN']}><EventStats /></RequireRole>} />
+        <Route path="/organizer/events/:id/stats" element={<RequireRole roles={['ORGANIZER', 'ADMIN']}><EventStats /></RequireRole>} />
         <Route path="/admin" element={<RequireRole roles={['ADMIN']}><AdminDashboard /></RequireRole>} />
         <Route path="/admin/pending-events" element={<RequireRole roles={['ADMIN']}><Scrum19PendingEvents /></RequireRole>} />
         <Route path="/admin/events/:id/review" element={<RequireRole roles={['ADMIN']}><ReviewEvent /></RequireRole>} />
