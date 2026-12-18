@@ -1,9 +1,12 @@
+import { Link } from 'react-router';
 import DashboardShell from './DashboardShell.jsx';
 
 export default function AdminDashboard() {
   return (
     <DashboardShell title="Admin Dashboard">
-      <p>Approve organizers, verify accounts, oversee all events. (To be built.)</p>
+      <p>
+        <Link to="/admin/registrations">Registrations and attendance across all events</Link>
+      </p>
     </DashboardShell>
   );
 }
