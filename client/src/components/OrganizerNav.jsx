@@ -35,6 +35,12 @@ export default function OrganizerNav() {
                         Create event
                     </Link>
                     <span className="org-nav-link is-disabled" title="Not built yet">Check-in</span>
+                    <Link
+                        to="/organizer/export-attendees"
+                        className={pathname === '/organizer/export-attendees' ? 'org-nav-link is-active' : 'org-nav-link'}
+                    >
+                        Export attendees
+                    </Link>
                 </nav>
 
                 <div className="org-nav-right">

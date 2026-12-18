@@ -1,0 +1,138 @@
+.adreg-back {
+  display: inline-block;
+  margin: 16px 0;
+  font-size: 14px;
+}
+
+.adreg-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.adreg-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.adreg-stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.adreg-stat-label {
+  font-size: 13px;
+}
+
+.adreg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.adreg-filters select,
+.adreg-filters input {
+  padding: 9px 11px;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-h);
+}
+
+.adreg-filters input {
+  min-width: 220px;
+}
+
+.adreg-apply,
+.adreg-clear {
+  padding: 9px 16px;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.adreg-apply {
+  border: none;
+  background: #222;
+  color: #fff;
+}
+
+.adreg-clear {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-h);
+}
+
+.adreg-state {
+  font-size: 15px;
+}
+
+.adreg-error {
+  color: #b3261e;
+  font-size: 15px;
+}
+
+.adreg-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.adreg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.adreg-table th,
+.adreg-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.adreg-table th {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.adreg-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.adreg-code {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.adreg-badge {
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.adreg-badge-attended {
+  color: #1e7a3c;
+}
+
+.adreg-badge-no_show {
+  color: #b3261e;
+}
+
+.adreg-badge-registered {
+  color: #555;
+}
