@@ -2,6 +2,7 @@ import { Router } from 'express';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import pool from '../db.js';
+import { sendVerificationCode } from '../verification.js';
 
 const router = Router();
 
