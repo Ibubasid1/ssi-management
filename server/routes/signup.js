@@ -113,6 +113,13 @@ router.post('/signup', async (req, res) => {
       );
     }
 
+    try {
+      await sendVerificationCode(normalizedEmail);
+    } catch (mailErr) {
+      console.error('Verification email failed:', mailErr.message);
+    }
+
+
     return res.status(200).json({
       data: {
         email: normalizedEmail,
