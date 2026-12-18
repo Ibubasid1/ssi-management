@@ -36,6 +36,7 @@ app.use('/api/events', eventEditRouter);
 app.use('/api/events', cancelRouter);
 app.use('/api/registrations', registrationsRouter);
 app.use('/api', scrum17MyRegistrationsRouter);
+app.use('/api/admin', adminRegistrationsRouter);
 
 app.use((err, req, res, next) => {
   if (err.status >= 400 && err.status < 500) return res.status(400).json({ code: 400, message: 'Invalid request body' });
