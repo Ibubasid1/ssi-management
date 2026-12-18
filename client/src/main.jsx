@@ -43,6 +43,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/organizer/events/new" element={<RequireRole roles={['ORGANIZER']}><CreateEvent /></RequireRole>} />
         <Route path="/organizer/events/:id/edit" element={<RequireRole roles={['ORGANIZER']}><EditEvent /></RequireRole>} />
         <Route path="/admin" element={<RequireRole roles={['ADMIN']}><AdminDashboard /></RequireRole>} />
+        <Route path="/admin/registrations" element={<RequireRole roles={['ADMIN']}><AdminRegistrations /></RequireRole>} />
         <Route path="/change-password" element={<RequireRole roles={['STUDENT', 'ORGANIZER', 'ADMIN']}><ChangePassword /></RequireRole>} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
